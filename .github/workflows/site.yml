@@ -1,9 +1,10 @@
 name: Publish the website
-# Unpacks site.zip and puts it online. To update the site, upload a new site.zip over the old one.
+# Unpacks site.zip (the site and the iPhone app) and 3d.zip (its 3D figures) and puts them online.
+# To update the site, upload new ones over the old ones. Most updates only need site.zip.
 on:
   push:
     branches: [main]
-    paths: [site.zip]
+    paths: [site.zip, 3d.zip, .github/workflows/site.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +21,9 @@ jobs:
       url: ${{ steps.go.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: unzip -q site.zip -d _site && test -f _site/index.html
+      - run: |
+          unzip -q site.zip -d _site && test -f _site/index.html
+          if [ -f 3d.zip ]; then unzip -qo 3d.zip -d _site && test -f _site/app/3d/map.json; fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
